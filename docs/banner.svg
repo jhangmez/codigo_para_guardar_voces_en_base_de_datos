@@ -1,0 +1,274 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="420" viewBox="0 0 1280 420" role="img" aria-label="Grabador de Dataset de Voz para Whisper Tiny">
+  <defs>
+    <clipPath id="canvasClip">
+      <rect x="0" y="0" width="1280" height="420" rx="20" ry="20"/>
+    </clipPath>
+    <clipPath id="waveClip">
+      <rect x="760" y="116" width="423" height="128" rx="10" ry="10"/>
+    </clipPath>
+    <radialGradient id="glowBlue" cx="82%" cy="18%" r="55%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.16"/>
+      <stop offset="55%" stop-color="#131c2e" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#0b0f17" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowEmerald" cx="14%" cy="88%" r="48%">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#0b0f17" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#14b8a6"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+    <linearGradient id="vuGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="68%" stop-color="#22c55e"/>
+      <stop offset="88%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#ef4444"/>
+    </linearGradient>
+  </defs>
+
+  <g clip-path="url(#canvasClip)">
+    <!-- Fondo base -->
+    <rect width="1280" height="420" fill="#0b0f17"/>
+    <rect width="1280" height="420" fill="url(#glowBlue)"/>
+    <rect width="1280" height="420" fill="url(#glowEmerald)"/>
+
+    <!-- Cuadrícula de ingeniería sutil -->
+    <g stroke="#1e293b" stroke-width="1" stroke-opacity="0.35">
+      <line x1="0" y1="84" x2="1280" y2="84"/>
+      <line x1="0" y1="168" x2="1280" y2="168"/>
+      <line x1="0" y1="252" x2="1280" y2="252"/>
+      <line x1="0" y1="336" x2="1280" y2="336"/>
+      <line x1="256" y1="0" x2="256" y2="420"/>
+      <line x1="512" y1="0" x2="512" y2="420"/>
+      <line x1="768" y1="0" x2="768" y2="420"/>
+      <line x1="1024" y1="0" x2="1024" y2="420"/>
+    </g>
+
+    <!-- Trazas PCB decorativas en esquinas -->
+    <g stroke="#263249" stroke-width="1.4" fill="none" stroke-opacity="0.65">
+      <path d="M 0 38 H 34 L 50 54 H 92"/>
+      <circle cx="95" cy="54" r="2.8" fill="#38bdf8" fill-opacity="0.55" stroke="none"/>
+      <path d="M 0 386 H 46 L 62 370 H 116"/>
+      <circle cx="119" cy="370" r="2.8" fill="#10b981" fill-opacity="0.55" stroke="none"/>
+      <path d="M 1280 38 H 1244 L 1228 54 H 1188"/>
+      <circle cx="1185" cy="54" r="2.8" fill="#38bdf8" fill-opacity="0.55" stroke="none"/>
+      <path d="M 1280 388 H 1236 L 1220 372 H 1170"/>
+      <circle cx="1167" cy="372" r="2.8" fill="#14b8a6" fill-opacity="0.55" stroke="none"/>
+    </g>
+
+    <!-- Columna izquierda: título, subtítulo y chips de especificación -->
+    <g>
+      <!-- Pill de estado superior -->
+      <rect x="72" y="68" width="356" height="32" rx="16" fill="#121826" stroke="#263249" stroke-width="1"/>
+      <circle cx="92" cy="84" r="9" fill="#ef4444" fill-opacity="0.22"/>
+      <circle cx="92" cy="84" r="4.5" fill="#ef4444"/>
+      <text x="110" y="88" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="600" fill="#cbd5e1" letter-spacing="0.4">REC · PYTHON 3 STDLIB · ZERO DEPS</text>
+
+      <!-- Título principal -->
+      <text x="72" y="168" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="52" font-weight="800" fill="#eef3fb" letter-spacing="-0.8">Grabador de Dataset</text>
+      <text x="72" y="224" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="38" font-weight="700" letter-spacing="-0.4">
+        <tspan fill="#eef3fb">de Voz</tspan>
+        <tspan fill="#64748b"> · </tspan>
+        <tspan fill="url(#accentGrad)">Whisper Tiny</tspan>
+      </text>
+
+      <!-- Subtítulo -->
+      <text x="72" y="272" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="16" fill="#93a4bf">Recolección guiada · Compatible con Hugging Face audiofolder</text>
+
+      <!-- Fila de badges de especificación -->
+      <g font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="600" text-anchor="middle">
+        <rect x="72" y="318" width="78" height="34" rx="8" fill="#0f1d32" stroke="#1e40af" stroke-opacity="0.7"/>
+        <text x="111" y="339" fill="#7dd3fc">16 kHz</text>
+
+        <rect x="160" y="318" width="108" height="34" rx="8" fill="#0f262a" stroke="#0f766e" stroke-opacity="0.75"/>
+        <text x="214" y="339" fill="#5eead4">16-bit PCM</text>
+
+        <rect x="278" y="318" width="66" height="34" rx="8" fill="#0d2620" stroke="#047857" stroke-opacity="0.75"/>
+        <text x="311" y="339" fill="#6ee7b7">Mono</text>
+
+        <rect x="354" y="318" width="206" height="34" rx="8" fill="#261d0d" stroke="#b45309" stroke-opacity="0.75"/>
+        <text x="457" y="339" fill="#fde68a">4.0 s · 64,000 muestras</text>
+
+        <rect x="570" y="318" width="86" height="34" rx="8" fill="#182133" stroke="#334155"/>
+        <text x="613" y="339" fill="#cbd5e1">WM8904</text>
+      </g>
+    </g>
+
+    <!-- Columna derecha: tarjeta de estudio / forma de onda -->
+    <g>
+      <rect x="735" y="58" width="473" height="304" rx="16" fill="#121826" stroke="#263249" stroke-width="1.2"/>
+
+      <!-- Cabecera de tarjeta: chips de frase y estado -->
+      <g font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="600" text-anchor="middle">
+        <rect x="760" y="76" width="58" height="24" rx="6" fill="#0b0f17" stroke="#263249"/>
+        <text x="789" y="92" fill="#eef3fb">p0001</text>
+
+        <rect x="826" y="76" width="76" height="24" rx="12" fill="#14b8a6" fill-opacity="0.16" stroke="#14b8a6" stroke-opacity="0.48"/>
+        <text x="864" y="92" fill="#5eead4">presente</text>
+
+        <rect x="910" y="76" width="66" height="24" rx="12" fill="#a855f7" fill-opacity="0.16" stroke="#a855f7" stroke-opacity="0.48"/>
+        <text x="943" y="92" fill="#d8b4fe">pasado</text>
+
+        <rect x="984" y="76" width="64" height="24" rx="12" fill="#38bdf8" fill-opacity="0.16" stroke="#38bdf8" stroke-opacity="0.48"/>
+        <text x="1016" y="92" fill="#7dd3fc">futuro</text>
+      </g>
+
+      <circle cx="1124" cy="88" r="4" fill="#10b981"/>
+      <text x="1135" y="92" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="700" fill="#6ee7b7">WAV OK</text>
+
+      <!-- Visor de forma de onda -->
+      <rect x="760" y="116" width="423" height="128" rx="10" fill="#0b0f17" stroke="#1e293b" stroke-width="1"/>
+      <g clip-path="url(#waveClip)">
+        <!-- Línea central y marcas temporales -->
+        <line x1="770" y1="180" x2="1173" y2="180" stroke="#1e293b" stroke-width="1"/>
+        <g stroke="#1e293b" stroke-width="1" stroke-opacity="0.7">
+          <line x1="910" y1="122" x2="910" y2="238"/>
+          <line x1="988" y1="122" x2="988" y2="238"/>
+          <line x1="1066" y1="122" x2="1066" y2="238"/>
+        </g>
+        <g font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.5" fill="#475569">
+          <text x="914" y="234">1s</text>
+          <text x="992" y="234">2s</text>
+          <text x="1070" y="234">3s</text>
+        </g>
+
+        <!-- Icono minimalista de micrófono -->
+        <circle cx="798" cy="180" r="24" fill="#121826" stroke="#263249" stroke-width="1.2"/>
+        <circle cx="798" cy="180" r="28" fill="none" stroke="#38bdf8" stroke-opacity="0.18" stroke-width="1"/>
+        <rect x="793" y="167" width="10" height="16" rx="5" fill="none" stroke="#7dd3fc" stroke-width="1.8"/>
+        <path d="M 788 179 A 10 10 0 0 0 808 179" fill="none" stroke="#7dd3fc" stroke-width="1.8" stroke-linecap="round"/>
+        <line x1="798" y1="189" x2="798" y2="195" stroke="#7dd3fc" stroke-width="1.8" stroke-linecap="round"/>
+        <line x1="793" y1="195" x2="803" y2="195" stroke="#7dd3fc" stroke-width="1.8" stroke-linecap="round"/>
+
+        <!-- Barras de forma de onda (envolvente de habla natural) -->
+        <g fill="url(#accentGrad)" fill-opacity="0.22">
+          <rect x="837" y="170" width="6" height="20" rx="3"/>
+          <rect x="844" y="161" width="6" height="38" rx="3"/>
+          <rect x="851" y="148" width="6" height="64" rx="3"/>
+          <rect x="858" y="139" width="6" height="82" rx="3"/>
+          <rect x="865" y="146" width="6" height="68" rx="3"/>
+          <rect x="872" y="156" width="6" height="48" rx="3"/>
+          <rect x="879" y="144" width="6" height="72" rx="3"/>
+          <rect x="886" y="134" width="6" height="92" rx="3"/>
+          <rect x="893" y="149" width="6" height="62" rx="3"/>
+          <rect x="900" y="164" width="6" height="32" rx="3"/>
+          <rect x="907" y="173" width="6" height="14" rx="3"/>
+          <rect x="914" y="168" width="6" height="24" rx="3"/>
+          <rect x="921" y="152" width="6" height="56" rx="3"/>
+          <rect x="928" y="137" width="6" height="86" rx="3"/>
+          <rect x="935" y="129" width="6" height="102" rx="3"/>
+          <rect x="942" y="141" width="6" height="78" rx="3"/>
+          <rect x="949" y="153" width="6" height="54" rx="3"/>
+          <rect x="956" y="143" width="6" height="74" rx="3"/>
+          <rect x="963" y="135" width="6" height="90" rx="3"/>
+          <rect x="970" y="147" width="6" height="66" rx="3"/>
+          <rect x="977" y="161" width="6" height="38" rx="3"/>
+          <rect x="984" y="172" width="6" height="16" rx="3"/>
+          <rect x="991" y="174" width="6" height="12" rx="3"/>
+          <rect x="998" y="159" width="6" height="42" rx="3"/>
+          <rect x="1005" y="145" width="6" height="70" rx="3"/>
+          <rect x="1012" y="136" width="6" height="88" rx="3"/>
+          <rect x="1019" y="149" width="6" height="62" rx="3"/>
+          <rect x="1026" y="158" width="6" height="44" rx="3"/>
+          <rect x="1033" y="142" width="6" height="76" rx="3"/>
+          <rect x="1040" y="132" width="6" height="96" rx="3"/>
+          <rect x="1047" y="144" width="6" height="72" rx="3"/>
+          <rect x="1054" y="157" width="6" height="46" rx="3"/>
+          <rect x="1061" y="166" width="6" height="28" rx="3"/>
+          <rect x="1068" y="154" width="6" height="52" rx="3"/>
+          <rect x="1075" y="146" width="6" height="68" rx="3"/>
+          <rect x="1082" y="158" width="6" height="44" rx="3"/>
+          <rect x="1089" y="167" width="6" height="26" rx="3"/>
+          <rect x="1096" y="172" width="6" height="16" rx="3"/>
+          <rect x="1103" y="175" width="6" height="10" rx="3"/>
+          <rect x="1110" y="176" width="6" height="8" rx="3"/>
+          <rect x="1117" y="177" width="6" height="6" rx="3"/>
+          <rect x="1124" y="177" width="6" height="6" rx="3"/>
+          <rect x="1131" y="177" width="6" height="6" rx="3"/>
+        </g>
+
+        <g fill="url(#accentGrad)">
+          <rect x="838" y="172" width="4" height="16" rx="2"/>
+          <rect x="845" y="163" width="4" height="34" rx="2"/>
+          <rect x="852" y="150" width="4" height="60" rx="2"/>
+          <rect x="859" y="141" width="4" height="78" rx="2"/>
+          <rect x="866" y="148" width="4" height="64" rx="2"/>
+          <rect x="873" y="158" width="4" height="44" rx="2"/>
+          <rect x="880" y="146" width="4" height="68" rx="2"/>
+          <rect x="887" y="136" width="4" height="88" rx="2"/>
+          <rect x="894" y="151" width="4" height="58" rx="2"/>
+          <rect x="901" y="166" width="4" height="28" rx="2"/>
+          <rect x="908" y="175" width="4" height="10" rx="2"/>
+          <rect x="915" y="170" width="4" height="20" rx="2"/>
+          <rect x="922" y="154" width="4" height="52" rx="2"/>
+          <rect x="929" y="139" width="4" height="82" rx="2"/>
+          <rect x="936" y="131" width="4" height="98" rx="2"/>
+          <rect x="943" y="143" width="4" height="74" rx="2"/>
+          <rect x="950" y="155" width="4" height="50" rx="2"/>
+          <rect x="957" y="145" width="4" height="70" rx="2"/>
+          <rect x="964" y="137" width="4" height="86" rx="2"/>
+          <rect x="971" y="149" width="4" height="62" rx="2"/>
+          <rect x="978" y="163" width="4" height="34" rx="2"/>
+          <rect x="985" y="174" width="4" height="12" rx="2"/>
+          <rect x="992" y="176" width="4" height="8" rx="2"/>
+          <rect x="999" y="161" width="4" height="38" rx="2"/>
+          <rect x="1006" y="147" width="4" height="66" rx="2"/>
+          <rect x="1013" y="138" width="4" height="84" rx="2"/>
+          <rect x="1020" y="151" width="4" height="58" rx="2"/>
+          <rect x="1027" y="160" width="4" height="40" rx="2"/>
+          <rect x="1034" y="144" width="4" height="72" rx="2"/>
+          <rect x="1041" y="134" width="4" height="92" rx="2"/>
+          <rect x="1048" y="146" width="4" height="68" rx="2"/>
+          <rect x="1055" y="159" width="4" height="42" rx="2"/>
+          <rect x="1062" y="168" width="4" height="24" rx="2"/>
+          <rect x="1069" y="156" width="4" height="48" rx="2"/>
+          <rect x="1076" y="148" width="4" height="64" rx="2"/>
+          <rect x="1083" y="160" width="4" height="40" rx="2"/>
+          <rect x="1090" y="169" width="4" height="22" rx="2"/>
+          <rect x="1097" y="174" width="4" height="12" rx="2"/>
+          <rect x="1104" y="177" width="4" height="6" rx="2"/>
+          <rect x="1111" y="178" width="4" height="4" rx="2"/>
+          <rect x="1118" y="178" width="4" height="4" rx="2"/>
+          <rect x="1125" y="178" width="4" height="4" rx="2"/>
+          <rect x="1132" y="178" width="4" height="4" rx="2"/>
+        </g>
+
+        <!-- Marcador límite 4.0 s -->
+        <line x1="1144" y1="124" x2="1144" y2="236" stroke="#ef4444" stroke-width="1.6" stroke-dasharray="4 4" stroke-opacity="0.85"/>
+        <text x="1149" y="136" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10" font-weight="700" fill="#fca5a5">4.0s</text>
+      </g>
+
+      <!-- Medidor VU -->
+      <g>
+        <text x="760" y="266" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#93a4bf">Nivel de entrada</text>
+        <text x="1183" y="266" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="700" fill="#6ee7b7" text-anchor="end">-15.2 dBFS</text>
+
+        <rect x="760" y="275" width="423" height="10" rx="5" fill="#0b0f17" stroke="#1e293b"/>
+        <rect x="760" y="275" width="314" height="10" rx="5" fill="url(#vuGrad)"/>
+
+        <!-- Marcas de referencia hardware -->
+        <line x1="774" y1="286" x2="774" y2="292" stroke="#64748b" stroke-width="1"/>
+        <line x1="1077" y1="286" x2="1077" y2="292" stroke="#6ee7b7" stroke-width="1"/>
+        <line x1="1176" y1="286" x2="1176" y2="292" stroke="#fca5a5" stroke-width="1"/>
+
+        <g font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5">
+          <text x="760" y="305" fill="#93a4bf">-58 ruido</text>
+          <text x="1077" y="305" fill="#6ee7b7" text-anchor="middle">-15 voz HW</text>
+          <text x="1183" y="305" fill="#fca5a5" text-anchor="end">-1 clip</text>
+        </g>
+      </g>
+
+      <!-- Pie de tarjeta -->
+      <line x1="760" y1="322" x2="1183" y2="322" stroke="#1e293b" stroke-width="1"/>
+      <g font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" fill="#64748b">
+        <text x="760" y="344">audio/speaker_p0001.wav</text>
+        <text x="1183" y="344" text-anchor="end">metadata.csv · SQLite</text>
+      </g>
+    </g>
+  </g>
+
+  <!-- Borde exterior sutil -->
+  <rect x="0.5" y="0.5" width="1279" height="419" rx="20" ry="20" fill="none" stroke="#263249" stroke-width="1"/>
+</svg>

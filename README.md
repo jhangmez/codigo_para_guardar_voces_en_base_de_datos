@@ -1,3 +1,5 @@
+![Grabador de Dataset de Voz para Whisper Tiny](docs/banner.svg)
+
 # Grabador de Dataset de Voz para `openai/whisper-tiny`
 
 Herramienta local en **Python 3 puro (cero dependencias externas)** con mini interfaz web para grabar datasets guiados de voz desde el micrófono de cada PC, validando y exportando en el formato exacto del hardware objetivo y listo para fine-tuning de `openai/whisper-tiny`.
@@ -46,6 +48,7 @@ python3 app.py --port 8080 --no-browser
 * `merge_datasets.py`: Script CLI para unir carpetas de hablantes y archivos `.zip`.
 * `phrases.txt`: Lista guiada de frases (soporta `frase` o `categoria|frase`).
 * `static/`: Interfaz web (`index.html`, `styles.css`, `app.js`, `recorder-worklet.js`).
+* `docs/banner.svg`: Banner vectorial de portada del `README.md`.
 * `tests/test_pipeline.py`: Suite de pruebas unitarias y de integración (`unittest`).
 * `AGENTS.md`: Guía técnica de arquitectura e invariantes para agentes de desarrollo.
 
