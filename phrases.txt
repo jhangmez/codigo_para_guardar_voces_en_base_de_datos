@@ -1,0 +1,31 @@
+# Lista guiada de frases para el dataset de voz (Whisper Tiny - 16 kHz, Mono, <= 4.0 s)
+#
+# Formatos soportados (uno por línea):
+#   1) Frase simple:
+#      Enciende la luz de la sala.
+#   2) Con categoría / tiempo verbal (categoria|frase):
+#      presente|Ahora reviso el sensor de temperatura.
+#
+# Reglas:
+# - Las líneas vacías o que empiezan con '#' se ignoran.
+# - Agrega nuevas frases al FINAL del archivo para mantener estables los IDs (p0001, p0002, ...).
+# - Procura que cada frase pueda leerse en menos de 4 segundos (64,000 muestras a 16 kHz).
+
+presente|Enciendo la luz principal ahora mismo.
+presente|El sistema mide la temperatura en tiempo real.
+presente|Guardo los datos de voz en la base local.
+presente|Verifico la conexión del micrófono antes de hablar.
+pasado|Ayer calibré el micrófono a dieciséis kilohercios.
+pasado|El equipo grabó todas las muestras sin ruido de fondo.
+pasado|Cerré la sesión después de exportar el archivo.
+pasado|La prueba anterior superó el umbral de volumen.
+futuro|Mañana entrenaremos el modelo con las nuevas voces.
+futuro|Luego revisaré los clips que duren más de cuatro segundos.
+futuro|El dispositivo ejecutará el comando por voz en segundos.
+futuro|Exportaremos el conjunto completo para validación.
+Enciende el ventilador del laboratorio.
+Apaga la pantalla al terminar.
+Abre la puerta del módulo dos.
+Detén la grabación de inmediato.
+Muestra el estado actual del sistema.
+Reinicia el contador de muestras.

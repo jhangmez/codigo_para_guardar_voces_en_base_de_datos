@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Grabador de Dataset · Whisper Tiny</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand">
+      <div class="brand-title-row">
+        <h1>Grabador de Dataset · Whisper Tiny</h1>
+        <span class="spec-badge" id="specBadge">16 kHz · 16-bit PCM · Mono · 4.0 s</span>
+      </div>
+      <p class="brand-subtitle">Recolección guiada alineada a hardware WM8904 (64,000 muestras / clip)</p>
+    </div>
+
+    <div class="topbar-controls">
+      <form class="speaker-form" id="speakerForm">
+        <label for="speakerInput">Hablante</label>
+        <input
+          id="speakerInput"
+          type="text"
+          list="speakersList"
+          placeholder="ej. jhan"
+          autocomplete="off"
+          spellcheck="false"
+        >
+        <datalist id="speakersList"></datalist>
+        <button type="submit" class="btn btn-secondary">Cambiar / Cargar</button>
+      </form>
+
+      <div class="select-group">
+        <label for="languageSelect">Idioma</label>
+        <select id="languageSelect">
+          <option value="es">es (Español)</option>
+          <option value="en">en (English)</option>
+          <option value="fr">fr (Français)</option>
+          <option value="pt">pt (Português)</option>
+          <option value="de">de (Deutsch)</option>
+        </select>
+      </div>
+
+      <div class="select-group">
+        <label for="taskSelect">Tarea</label>
+        <select id="taskSelect">
+          <option value="transcribe">transcribe</option>
+          <option value="translate">translate</option>
+        </select>
+      </div>
+
+      <button type="button" class="btn btn-accent" id="exportBtn" disabled>Exportar ZIP</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="stage-column">
+      <!-- Barra de progreso y estadísticas -->
+      <section class="card stats-card" aria-label="Estadísticas de grabación">
+        <div class="progress-header">
+          <span class="progress-title" id="progressLabel">Sin hablante seleccionado</span>
+          <span class="progress-pct" id="progressPct">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-item">
+            <span class="stat-label">Grabadas</span>
+            <strong class="stat-value stat-green" id="statRecorded">0</strong>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Pendientes</span>
+            <strong class="stat-value" id="statPending">0</strong>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Saltadas</span>
+            <strong class="stat-value stat-amber" id="statSkipped">0</strong>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Alertas</span>
+            <strong class="stat-value stat-red" id="statAlerts">0</strong>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Duración total</span>
+            <strong class="stat-value" id="statDuration">0.0 s</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tarjeta de frase actual -->
+      <section class="card prompt-card" aria-label="Frase actual">
+        <div class="prompt-meta">
+          <div class="prompt-meta-left">
+            <span class="phrase-id-badge" id="phraseIdBadge">p0001</span>
+            <span class="category-pill hidden" id="categoryPill"></span>
+            <span class="status-pill status-pending" id="statusPill">Pendiente</span>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="toggleEditBtn">Editar texto</button>
+        </div>
+
+        <p class="prompt-text" id="promptText">Cargando frases...</p>
+
+        <div class="prompt-edit-box hidden" id="promptEditBox">
+          <textarea id="promptEditInput" rows="2" placeholder="Corrige la transcripción exacta que vas a leer..."></textarea>
+          <div class="prompt-edit-actions">
+            <span class="hint-text">El texto editado se guardará en esta grabación sin alterar phrases.txt.</span>
+            <button type="button" class="btn btn-ghost btn-sm" id="resetEditBtn">Restaurar original</button>
+          </div>
+        </div>
+
+        <!-- Barra de ventana de 4.0 s -->
+        <div class="window-meter">
+          <div class="window-meter-header">
+            <span>Ventana Whisper (máx. 4.0 s)</span>
+            <span class="mono" id="windowReadout">0.00 s / 4.00 s · 0 / 64,000 muestras</span>
+          </div>
+          <div class="window-track">
+            <div class="window-fill" id="windowFill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Medidor VU en vivo -->
+        <div class="vu-meter">
+          <div class="vu-header">
+            <span>Nivel de entrada (dBFS)</span>
+            <span class="mono" id="vuReadout">-96.0 dBFS</span>
+          </div>
+          <div class="vu-bar-wrap">
+            <div class="vu-track">
+              <div class="vu-fill" id="vuFill" style="width: 0%"></div>
+            </div>
+            <!-- Marcas de referencia: -60..0 dBFS -->
+            <div class="vu-ticks">
+              <span class="vu-tick" style="left: 3.33%" title="Piso de ruido hardware (-58 dBFS)">
+                <i></i><b>-58 ruido HW</b>
+              </span>
+              <span class="vu-tick vu-tick-voice" style="left: 75%" title="Pico de voz hardware (-15 dBFS)">
+                <i></i><b>-15 voz HW</b>
+              </span>
+              <span class="vu-tick vu-tick-clip" style="left: 98.33%" title="Clipping (-1 dBFS)">
+                <i></i><b>-1 clip</b>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Controles principales -->
+        <div class="primary-controls">
+          <button type="button" class="btn btn-record" id="recordBtn">
+            <span class="rec-dot"></span>
+            <span id="recordBtnLabel">Grabar [Espacio]</span>
+          </button>
+          <button type="button" class="btn btn-secondary" id="prevBtn">← Anterior</button>
+          <button type="button" class="btn btn-amber" id="skipBtn">Saltar [S]</button>
+          <button type="button" class="btn btn-secondary" id="nextBtn">Siguiente →</button>
+        </div>
+      </section>
+
+      <!-- Panel de previsualización / toma guardada -->
+      <section class="card preview-card" id="previewCard" aria-label="Previsualización de audio">
+        <div class="preview-header">
+          <h2 id="previewTitle">Toma de audio</h2>
+          <span class="preview-subtitle" id="previewSubtitle">Sin grabación para esta frase</span>
+        </div>
+
+        <div class="warning-banner hidden" id="warningBanner"></div>
+
+        <div class="waveform-wrap">
+          <canvas id="waveformCanvas" width="840" height="120"></canvas>
+        </div>
+
+        <audio id="audioPlayer" controls preload="metadata" class="audio-player"></audio>
+
+        <div class="metrics-row" id="metricsRow">
+          <span class="metric-chip">Duración: <strong id="mDuration">—</strong></span>
+          <span class="metric-chip">Muestras: <strong id="mSamples">—</strong></span>
+          <span class="metric-chip">Pico: <strong id="mPeak">—</strong></span>
+          <span class="metric-chip">RMS: <strong id="mRms">—</strong></span>
+          <span class="metric-chip">Formato: <strong id="mFormat">WAV 16 kHz PCM16</strong></span>
+        </div>
+
+        <div class="preview-actions" id="unsavedActions">
+          <button type="button" class="btn btn-success" id="saveNextBtn">Guardar y siguiente [Enter]</button>
+          <button type="button" class="btn btn-secondary" id="playDraftBtn">Reproducir [R]</button>
+          <button type="button" class="btn btn-danger-outline" id="discardDraftBtn">Descartar [X]</button>
+        </div>
+
+        <div class="preview-actions hidden" id="savedActions">
+          <button type="button" class="btn btn-secondary" id="playSavedBtn">Reproducir [R]</button>
+          <button type="button" class="btn btn-primary" id="rerecordBtn">Regrabar [Espacio]</button>
+          <button type="button" class="btn btn-danger-outline" id="deleteSavedBtn">Eliminar grabación</button>
+        </div>
+      </section>
+
+      <!-- Configuración de micrófono y captura -->
+      <section class="card settings-card" aria-label="Configuración de captura">
+        <div class="settings-row">
+          <div class="mic-picker">
+            <label for="micSelect">Micrófono</label>
+            <div class="mic-picker-controls">
+              <select id="micSelect">
+                <option value="">Micrófono predeterminado del sistema</option>
+              </select>
+              <button type="button" class="btn btn-ghost btn-sm" id="refreshMicsBtn">Actualizar</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="testMicBtn">Probar mic</button>
+            </div>
+          </div>
+
+          <div class="mode-picker">
+            <label for="captureModeSelect">Modo de captura</label>
+            <select id="captureModeSelect">
+              <option value="free">Libre (alerta si &gt; 4.0 s)</option>
+              <option value="fixed4s">Fijo 4.0 s (64,000 muestras exactas)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="toggles-row">
+          <label class="checkbox-label">
+            <input type="checkbox" id="padTo4sCheck">
+            <span>Rellenar con silencio (pad) a 4.0 s (64,000 muestras)</span>
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="rawMicCheck" checked>
+            <span>Audio crudo sin filtros del navegador (sin eco/AGC/supresión de ruido)</span>
+          </label>
+        </div>
+      </section>
+
+      <footer class="shortcuts-legend">
+        <span><kbd>Espacio</kbd> Grabar / Detener</span>
+        <span><kbd>Enter</kbd> Guardar y siguiente</span>
+        <span><kbd>R</kbd> Reproducir</span>
+        <span><kbd>X</kbd> Descartar toma</span>
+        <span><kbd>S</kbd> Saltar frase</span>
+        <span><kbd>←</kbd> / <kbd>→</kbd> Anterior / Siguiente</span>
+      </footer>
+    </section>
+
+    <!-- Barra lateral derecha: lista de frases -->
+    <aside class="sidebar card" aria-label="Lista de frases">
+      <div class="sidebar-header">
+        <h2>Frases</h2>
+        <button type="button" class="btn btn-secondary btn-sm" id="toggleAddPhraseBtn">+ Nueva frase</button>
+      </div>
+
+      <form class="add-phrase-form hidden" id="addPhraseForm">
+        <input type="text" id="newPhraseText" placeholder="Escribe la nueva frase..." required>
+        <div class="add-phrase-row">
+          <select id="newPhraseCatSelect">
+            <option value="">Sin categoría</option>
+            <option value="presente">presente</option>
+            <option value="pasado">pasado</option>
+            <option value="futuro">futuro</option>
+            <option value="custom">Otra categoría...</option>
+          </select>
+          <input type="text" id="newPhraseCustomCat" class="hidden" placeholder="categoría">
+          <button type="submit" class="btn btn-success btn-sm">Agregar</button>
+        </div>
+      </form>
+
+      <input
+        type="search"
+        id="searchPhrasesInput"
+        class="search-input"
+        placeholder="Buscar por ID, texto o categoría..."
+      >
+
+      <div class="filter-tabs" role="tablist">
+        <button type="button" class="filter-tab active" data-filter="all">Todas</button>
+        <button type="button" class="filter-tab" data-filter="pending">Pendientes</button>
+        <button type="button" class="filter-tab" data-filter="recorded">Grabadas</button>
+        <button type="button" class="filter-tab" data-filter="skipped">Saltadas</button>
+        <button type="button" class="filter-tab" data-filter="alerts">Alertas</button>
+      </div>
+
+      <ul class="phrase-list" id="phraseList"></ul>
+    </aside>
+  </main>
+
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

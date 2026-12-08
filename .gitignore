@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+recordings/
+dataset_merged/
+*.db
+*.db-journal
+*.db-wal
+*.zip
+.DS_Store
+.github/modernize/
