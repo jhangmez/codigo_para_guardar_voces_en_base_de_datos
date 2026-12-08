@@ -50,3 +50,8 @@ python3 -m py_compile app.py audio_utils.py storage.py merge_datasets.py tests/t
 python3 -m unittest discover -s tests -v
 node --check static/app.js && node --check static/recorder-worklet.js
 ```
+
+## Flujo Git
+
+- Después de completar y verificar los cambios, ejecuta siempre `git add` sobre los archivos del proyecto nuevos o modificados (nunca incluyas `recordings/`, `*.db`, `*.zip` ni `.github/modernize/`), haz `git commit` y `git push origin main`.
+

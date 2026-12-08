@@ -527,10 +527,11 @@
     els.savedActions.classList.add("hidden");
   }
 
-  function renderPhraseList() {
+  function renderPhraseList(scrollActive = false) {
     const q = state.search.trim().toLowerCase();
     const filter = state.filter;
     els.phraseList.innerHTML = "";
+    let activeBtn = null;
 
     const filtered = state.phrases.filter((p) => {
       if (filter === "pending" && p.status !== "pending") return false;
@@ -559,7 +560,12 @@
       const li = document.createElement("li");
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = `phrase-item${p.index === state.currentIndex ? " active" : ""}`;
+      const isActive = p.index === state.currentIndex;
+      btn.className = `phrase-item${isActive ? " active" : ""}`;
+      if (isActive) {
+        btn.setAttribute("aria-current", "true");
+        activeBtn = btn;
+      }
       btn.addEventListener("click", () => selectPhraseIndex(p.index));
 
       const top = document.createElement("div");
@@ -610,19 +616,32 @@
 
       const txt = document.createElement("div");
       txt.className = "phrase-item-text";
-      txt.textContent = p.text;
+      const itemText = p.recording ? p.recording.transcription : p.text;
+      txt.textContent = itemText;
+      btn.title = itemText;
 
       btn.appendChild(top);
       btn.appendChild(txt);
       li.appendChild(btn);
       els.phraseList.appendChild(li);
     }
+
+    if (scrollActive && activeBtn) {
+      const list = els.phraseList;
+      const listRect = list.getBoundingClientRect();
+      const btnRect = activeBtn.getBoundingClientRect();
+      if (btnRect.top < listRect.top) {
+        list.scrollTop += btnRect.top - listRect.top - 6;
+      } else if (btnRect.bottom > listRect.bottom) {
+        list.scrollTop += btnRect.bottom - listRect.bottom + 6;
+      }
+    }
   }
 
-  function renderAll() {
+  function renderAll(scrollActive = true) {
     renderStats();
     renderCurrentPromptAndPreview();
-    renderPhraseList();
+    renderPhraseList(scrollActive);
   }
 
   function selectPhraseIndex(idx) {
@@ -630,7 +649,7 @@
     clearDraft();
     state.currentIndex = Math.max(0, Math.min(idx, state.phrases.length - 1));
     renderCurrentPromptAndPreview();
-    renderPhraseList();
+    renderPhraseList(true);
   }
 
   function computeFloatStats(chunk) {
@@ -1263,7 +1282,7 @@
 
     els.searchPhrasesInput.addEventListener("input", () => {
       state.search = els.searchPhrasesInput.value;
-      renderPhraseList();
+      renderPhraseList(false);
     });
 
     for (const tab of els.filterTabs) {
@@ -1271,7 +1290,7 @@
         els.filterTabs.forEach((t) => t.classList.remove("active"));
         tab.classList.add("active");
         state.filter = tab.dataset.filter || "all";
-        renderPhraseList();
+        renderPhraseList(false);
       });
     }
 
@@ -1328,7 +1347,24 @@
     });
   }
 
+  function syncTopbarHeight() {
+    const topbar = document.querySelector(".topbar");
+    if (!topbar) return;
+    const update = () => {
+      const rect = topbar.getBoundingClientRect();
+      document.documentElement.style.setProperty("--topbar-h", `${Math.ceil(rect.height)}px`);
+    };
+    update();
+    if (typeof ResizeObserver !== "undefined") {
+      const ro = new ResizeObserver(update);
+      ro.observe(topbar);
+    } else {
+      window.addEventListener("resize", update);
+    }
+  }
+
   async function init() {
+    syncTopbarHeight();
     restorePreferences();
     bindEvents();
     try {
