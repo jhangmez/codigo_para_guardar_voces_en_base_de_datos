@@ -40,8 +40,10 @@
     draft: null, // { phraseId, wavBlob, wavBuffer, pcm16, metrics }
     draftUrl: null,
     isRecording: false,
+    isStarting: false,
     isMonitoring: false,
     isSaving: false,
+    pipelineToken: 0,
     audioCtx: null,
     mediaStream: null,
     sourceNode: null,
@@ -443,10 +445,12 @@
     els.promptText.textContent = displayText;
     els.promptEditInput.value = displayText;
 
-    els.recordBtn.disabled = state.isSaving;
-    els.prevBtn.disabled = state.isRecording || state.currentIndex <= 0;
-    els.nextBtn.disabled = state.isRecording || state.currentIndex >= state.phrases.length - 1;
-    els.skipBtn.disabled = state.isRecording || state.isSaving || p.status === "recorded";
+    els.recordBtn.disabled = state.isSaving || state.isStarting;
+    els.rerecordBtn.disabled = state.isSaving || state.isStarting || state.isRecording;
+    els.prevBtn.disabled = state.isRecording || state.isStarting || state.currentIndex <= 0;
+    els.nextBtn.disabled = state.isRecording || state.isStarting || state.currentIndex >= state.phrases.length - 1;
+    els.skipBtn.disabled = state.isRecording || state.isStarting || state.isSaving || p.status === "recorded";
+    els.testMicBtn.disabled = state.isRecording || state.isStarting;
     els.skipBtn.textContent = p.status === "skipped" ? "Quitar salto [S]" : "Saltar [S]";
 
     // Render preview panel
@@ -645,7 +649,7 @@
   }
 
   function selectPhraseIndex(idx) {
-    if (state.isRecording) return;
+    if (state.isRecording || state.isStarting) return;
     clearDraft();
     state.currentIndex = Math.max(0, Math.min(idx, state.phrases.length - 1));
     renderCurrentPromptAndPreview();
@@ -668,12 +672,21 @@
     };
   }
 
+  function stopStreamTracks(stream) {
+    if (!stream) return;
+    for (const t of stream.getTracks()) {
+      try { t.stop(); } catch (_) {}
+    }
+  }
+
   async function openAudioPipeline() {
+    await closeAudioPipeline();
+    const token = ++state.pipelineToken;
+
     const rawMic = els.rawMicCheck.checked;
     const deviceId = els.micSelect.value;
     const baseAudio = {
       channelCount: { ideal: 1 },
-      sampleRate: { ideal: TARGET_SR },
       echoCancellation: !rawMic,
       noiseSuppression: !rawMic,
       autoGainControl: !rawMic,
@@ -692,23 +705,32 @@
       }
     }
 
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    let ctx;
-    try {
-      ctx = new AudioCtx({ sampleRate: TARGET_SR });
-    } catch (_) {
-      ctx = new AudioCtx();
+    if (token !== state.pipelineToken) {
+      stopStreamTracks(stream);
+      return false;
     }
+
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    const ctx = new AudioCtx();
     if (ctx.state === "suspended") {
       await ctx.resume();
     }
 
+    if (token !== state.pipelineToken) {
+      try { await ctx.close(); } catch (_) {}
+      stopStreamTracks(stream);
+      return false;
+    }
+
+    const actualSampleRate = ctx.sampleRate;
     const source = ctx.createMediaStreamSource(stream);
     const silentGain = ctx.createGain();
     silentGain.gain.value = 0;
 
     let captureNode;
     const handleChunk = (floatChunk) => {
+      if (token !== state.pipelineToken) return;
+
       const stats = computeFloatStats(floatChunk);
       state.livePeakDbfs = stats.peakDbfs;
       state.liveRmsDbfs = stats.rmsDbfs;
@@ -717,7 +739,7 @@
 
       const mode = els.captureModeSelect.value;
       if (mode === "fixed4s") {
-        const maxInputSamples = Math.round(CLIP_SECONDS * state.inputSampleRate);
+        const maxInputSamples = Math.round(CLIP_SECONDS * actualSampleRate);
         const remaining = maxInputSamples - state.capturedInputSamples;
         if (remaining <= 0) {
           stopRecording();
@@ -738,6 +760,11 @@
     if (ctx.audioWorklet) {
       try {
         await ctx.audioWorklet.addModule("/static/recorder-worklet.js");
+        if (token !== state.pipelineToken) {
+          try { await ctx.close(); } catch (_) {}
+          stopStreamTracks(stream);
+          return false;
+        }
         const worklet = new AudioWorkletNode(ctx, "mono-pcm-processor", {
           numberOfInputs: 1,
           numberOfOutputs: 1,
@@ -748,6 +775,11 @@
         };
         captureNode = worklet;
       } catch (_) {
+        if (token !== state.pipelineToken) {
+          try { await ctx.close(); } catch (_) {}
+          stopStreamTracks(stream);
+          return false;
+        }
         captureNode = null;
       }
     }
@@ -761,21 +793,23 @@
       captureNode = scriptNode;
     }
 
-    source.connect(captureNode);
-    captureNode.connect(silentGain);
-    silentGain.connect(ctx.destination);
-
     state.mediaStream = stream;
     state.audioCtx = ctx;
-    state.inputSampleRate = ctx.sampleRate;
+    state.inputSampleRate = actualSampleRate;
     state.sourceNode = source;
     state.captureNode = captureNode;
     state.silentGain = silentGain;
 
+    source.connect(captureNode);
+    captureNode.connect(silentGain);
+    silentGain.connect(ctx.destination);
+
     await refreshMicrophones();
+    return token === state.pipelineToken;
   }
 
   async function closeAudioPipeline() {
+    state.pipelineToken += 1;
     cancelAnimationFrame(state.rafId);
     state.rafId = null;
 
@@ -796,9 +830,7 @@
       state.silentGain = null;
     }
     if (state.mediaStream) {
-      for (const t of state.mediaStream.getTracks()) {
-        try { t.stop(); } catch (_) {}
-      }
+      stopStreamTracks(state.mediaStream);
       state.mediaStream = null;
     }
     if (state.audioCtx) {
@@ -954,7 +986,7 @@
   }
 
   async function startRecording() {
-    if (state.isRecording || state.isSaving) return;
+    if (state.isRecording || state.isStarting || state.isSaving) return;
     if (!state.speakerId) {
       showToast("Primero ingresa y carga un ID de hablante (ej. jhan).", "warn");
       els.speakerInput.focus();
@@ -968,6 +1000,11 @@
       return;
     }
 
+    state.isStarting = true;
+    els.recordBtn.disabled = true;
+    els.recordBtnLabel.textContent = "Iniciando mic...";
+    els.testMicBtn.disabled = true;
+
     try {
       if (state.isMonitoring) {
         state.isMonitoring = false;
@@ -979,7 +1016,12 @@
       state.capturedInputSamples = 0;
       state.livePeakDbfs = -96.0;
 
-      await openAudioPipeline();
+      const opened = await openAudioPipeline();
+      if (!opened) {
+        els.recordBtnLabel.textContent = "Grabar [Espacio]";
+        return;
+      }
+
       state.isRecording = true;
       els.recordBtn.classList.add("recording");
       els.recordBtnLabel.textContent = "Detener [Espacio]";
@@ -987,7 +1029,16 @@
       startMeterLoop();
     } catch (err) {
       await closeAudioPipeline();
+      els.recordBtnLabel.textContent = "Grabar [Espacio]";
       showToast(`No se pudo acceder al micrófono: ${err.message || err}`, "err");
+    } finally {
+      state.isStarting = false;
+      if (!state.isRecording) {
+        renderCurrentPromptAndPreview();
+      } else {
+        els.recordBtn.disabled = state.isSaving;
+        els.testMicBtn.disabled = true;
+      }
     }
   }
 
@@ -1038,21 +1089,29 @@
   }
 
   async function toggleMicMonitor() {
-    if (state.isRecording) return;
+    if (state.isRecording || state.isStarting) return;
     if (state.isMonitoring) {
       state.isMonitoring = false;
       els.testMicBtn.textContent = "Probar mic";
       await closeAudioPipeline();
       return;
     }
+
+    state.isStarting = true;
+    els.testMicBtn.disabled = true;
     try {
-      await openAudioPipeline();
+      const opened = await openAudioPipeline();
+      if (!opened) return;
       state.isMonitoring = true;
       els.testMicBtn.textContent = "Detener prueba";
       startMeterLoop();
     } catch (err) {
       await closeAudioPipeline();
       showToast(`No se pudo probar el micrófono: ${err.message || err}`, "err");
+    } finally {
+      state.isStarting = false;
+      els.testMicBtn.disabled = state.isRecording;
+      renderCurrentPromptAndPreview();
     }
   }
 
@@ -1130,7 +1189,7 @@
 
   async function toggleSkipCurrent() {
     const p = currentPhrase();
-    if (!p || state.isRecording || state.isSaving) return;
+    if (!p || state.isRecording || state.isStarting || state.isSaving) return;
     if (!state.speakerId) {
       showToast("Primero ingresa y carga un ID de hablante.", "warn");
       els.speakerInput.focus();
@@ -1309,12 +1368,14 @@
 
       if (e.code === "Space") {
         e.preventDefault();
+        if (e.repeat) return;
         if (state.isRecording) stopRecording();
         else startRecording();
         return;
       }
 
       if (e.key === "Enter") {
+        if (e.repeat) return;
         const p = currentPhrase();
         if (p && state.draft && state.draft.phraseId === p.phrase_id) {
           e.preventDefault();
@@ -1325,9 +1386,11 @@
 
       const key = e.key.toLowerCase();
       if (key === "r") {
+        if (e.repeat) return;
         e.preventDefault();
         playCurrentAudio();
       } else if (key === "x") {
+        if (e.repeat) return;
         if (state.draft) {
           e.preventDefault();
           clearDraft();
@@ -1335,6 +1398,7 @@
           showToast("Toma descartada.", "ok");
         }
       } else if (key === "s") {
+        if (e.repeat) return;
         e.preventDefault();
         toggleSkipCurrent();
       } else if (e.key === "ArrowLeft") {
